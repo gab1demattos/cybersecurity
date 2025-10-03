@@ -21,6 +21,7 @@
 - Log4Shell was used to target VMWare vCenter servers to gain access to the server and move laterally across enterprise networks.
 - Attackers installed cryptocurrency miners, Cobalt Strike, and recruited the devices into a botnet.
 - The Belgian Ministry of Defence experienced a breach attempt, forcing partial network shutdown.
+- Servers supporting the game Minecraft suffered millions of exploit attempts of the Log4j 2 Java library.
 
 ## Correction/Countermeasures 
 - This issue is fixed by limiting JNDI data source names to the java protocol in Log4j2 versions 2.17.1, 2.12.4, and 2.3.2.
