@@ -1,3 +1,76 @@
+# Question 2 - Task 8 (Invoking External Programs Using `system()` versus `execve()`)
+
+- First we must configure our environment so we can replicate the exploit. To do so, we need to create a file that cannot be read by the default seed user.
+
+```bash
+
+# Create the file
+$ touch protected.txt
+
+# Change the owner of the file to root
+$ sudo chown root protected.txt
+
+# Change file permissions, so the owner is root and only them can write and read the file and so the others don’t have any permissions
+$ sudo chmod 600 protected.txt
+
+# Verify the permissions of the file
+$ ls -l protected.txt
+-rw------- 1 root seed 27 Oct 17 07:04 protected.txt
+
+```
+
+![File setup](/assets/LOGBOOK4/8_file_setup.png)
+![File permissions](/assets/LOGBOOK4/8_file_permissions.png)
+
+- We then must compile the given file `catall.c`. With the file compiled, we need to change the owner to `root` and assign the Set-UID permission (4755).
+
+```bash
+
+# Compile the program
+$ gcc catall.c -o catall
+
+# Change the owner of the compiled program to root
+$ sudo chown root catall
+
+# Assign the Set-UID permission (4755)
+$ sudo chmod 4755 catall
+
+# Verify the permissions and owner of the file
+$ ls -l catall
+-rwsr-xr-x 1 root seed 17008 Oct 16 12:35 cap_leak
+
+```
+
+![Program Compilation](/assets/LOGBOOK4/8_program_compilation.png)
+
+- After preparing the environment, we run the program as a normal user (in our case as `seed`) with the `protected.txt` file we previously created.
+
+```bash
+
+# Run the program
+$ ./catall protected.txt
+/bin/cat: protected.txt: Permission denied
+
+```
+
+- A `Permission denied` message is shown because we previously changed the file permissions so that only the owner could read it
+
+![Program output](/assets/LOGBOOK4/8_permission_denied.png)
+
+- Then, we run the program again but this time, additionally to the file name we also add the command `rm protected.txt` to delete the file.
+
+- The same message as before is shown but now a question is shown to confirm that we want to delete the file.
+
+![Delete file](/assets/LOGBOOK4/8_remove_file.png)
+
+- Lastly, we check if we successfully removed the file.
+
+![File successfully deleted](/assets/LOGBOOK4/8_file_deleted.png)
+
+- As it no longer exists, we proved that, through `system()`, user input can influence command lines, allowing shell injection. We conclude that `system()` is very dangerous with untrusted inputs.
+
+
+
 # Question 3 - Task 9 (Capability Leaking)
 
 ## Environment Preparation
