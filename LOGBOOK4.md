@@ -21,36 +21,65 @@ $ unsert VAR
 
 ## Task 2 - Passing Environment Variables from Parent Process to Child Process
 
-- Using fork() and a function that prints all variables in a process we compared the environment of parent and child processes.
+- Using fork() and a function that prints all variables in a process we compared the environment of parent and child processes
 - First, we compiled and executed the code where the child process' variables are displayed
+
 ```bash
 $ gcc myprintenv.c -o myprintenv
 $ ./myprintenv > file1.txt
 ```
-- Then modifyed code to print the parent's variables. 
+- Then modifyed code to print the parent's variables
+
 ```bash
 $ gcc myprintenv.c -o myprintenv
 $ ./myprintenv > file2.txt
 ```
-- Used ``diff`` to check if both processes variables are the same.
+- Used ``diff`` to check if both processes variables are the same
+
 ```bash
 $ diff file1.txt file2.txt
 ```
-- Concluded that child processes inherit all environment variables from parent.
+- Concluded that child processes inherit all environment variables from parent
 
 ## Task 3 - Environment Variables and `execve()`
 
-- When calling `execve()` to run `/usr/bin/env`, all environmental variables were displayed.
-- When `execve()` was called using NULL as the third parameter, no environmental variables were displayed, which means the new program did not receive variables.
-- We modified the program to pass the environ global variable as the  third parameter and all environmental variables were displayed.
-- In conclusion, the environmental variables must be explicitly passed to the new program when using `execve()`.
+- When calling `execve()` to run `/usr/bin/env`, all environmental variables were displayed
+- When `execve()` was called using NULL as the third parameter, no environmental variables were displayed, which means the new program did not receive variables
+- We modified the program to pass the environ global variable as the  third parameter and all environmental variables were displayed
+- In conclusion, the environmental variables must be explicitly passed to the new program when using `execve()`
 
 ## Task 4 - Environment Variables and `system()`
 
 - Called `system(“/usr/bin/env”)` and all environmental variables were displayed 
-- Concluded that `system()` automatically propagates all environment variables to the executed command through the intermediate shell process. 
+- Concluded that `system()` automatically propagates all environment variables to the executed command through the intermediate shell process
 
 ## Task 5 - Environment Variable and Set-UID Programs
+
+- Created a program that prints all environment variables and compiled it
+
+```bash
+$ gcc task5.c -o task5
+```
+- Made it a Set-UID program owned by root
+
+```bash
+$ sudo chown root task5
+$ sudo chmod 4755 task5
+```
+- Set environment variables as normal user
+
+```bash
+$ export PATH=/custom/path:$PATH
+$ export LD_LIBRARY_PATH=/custom/lib
+$ export CUSTOM_VAR="test_var"
+```
+- Executed the Set-UID program and observed which variables were inherited
+
+```bash
+$ ./task5 | grep -E "PATH|LD_LIBRARY_PATH|CUSTOM_VAR"
+```
+- Regular variables like PATH and custom variables were inherited, but security-sensitive variables like LD_LIBRARY_PATH were filtered out
+- Concluded that dangerous environment variables are automatically filtered in Set-UID programs for security protection
 
 ## Task 6 - The PATH Environment Variable and Set-UID Programs
 
@@ -59,7 +88,6 @@ $ diff file1.txt file2.txt
 - First we must configure our environment so we can replicate the exploit. To do so, we need to create a file that cannot be read by the default seed user.
 
 ```bash
-
 # Create the file
 $ touch protected.txt
 
@@ -72,7 +100,6 @@ $ sudo chmod 600 protected.txt
 # Verify the permissions of the file
 $ ls -l protected.txt
 -rw------- 1 root seed 27 Oct 17 07:04 protected.txt
-
 ```
 
 ![File setup](/assets/LOGBOOK4/8_file_setup.png)
@@ -81,7 +108,6 @@ $ ls -l protected.txt
 - We then must compile the given file `catall.c`. With the file compiled, we need to change the owner to `root` and assign the Set-UID permission (4755).
 
 ```bash
-
 # Compile the program
 $ gcc catall.c -o catall
 
@@ -94,7 +120,6 @@ $ sudo chmod 4755 catall
 # Verify the permissions and owner of the file
 $ ls -l catall
 -rwsr-xr-x 1 root seed 17008 Oct 16 12:35 cap_leak
-
 ```
 
 ![Program Compilation](/assets/LOGBOOK4/8_program_compilation.png)
@@ -102,11 +127,9 @@ $ ls -l catall
 - After preparing the environment, we run the program as a normal user (in our case as `seed`) with the `protected.txt` file we previously created.
 
 ```bash
-
 # Run the program
 $ ./catall protected.txt
 /bin/cat: protected.txt: Permission denied
-
 ```
 
 - A `Permission denied` message is shown because we previously changed the file permissions so that only the owner could read it
@@ -134,7 +157,6 @@ $ ./catall protected.txt
 - First we must configure our environment so we can replicate the exploit. To do so, we need to create a file in a directory that's only writable by the root user, for example, the `/etc` directory which will be used in this replication.
 
 ```bash
-
 # Create the file
 $ sudo touch /etc/zzz
 
@@ -144,7 +166,6 @@ $ sudo chmod 0644 /etc/zzz
 # Verify the permissions of the file
 $ ls -l /etc/zzz
 -rw-r--r-- 1 root root 0 Oct 16 12:50 /etc/zzz
-
 ```
 
 ![Image 1](/assets/LOGBOOK4/image1.png)
@@ -153,7 +174,6 @@ $ ls -l /etc/zzz
 - We then must compile the given file `cap_leak.c`. With the file compiled, we need to change the owner to `root` and assign the Set-UID permission (4755).
 
 ```bash
-
 # Compile the program
 $ gcc cap_leak.c -o cap_leak
 
@@ -166,7 +186,6 @@ $ sudo chmod 4755 cap_leak
 # Verify the permissions and owner of the file
 $ ls -l cap_leak
 -rwsr-xr-x 1 root seed 17008 Oct 16 12:35 cap_leak
-
 ```
 
 ![Image 3](/assets/LOGBOOK4/image3.png)
@@ -180,11 +199,9 @@ $ ls -l cap_leak
 - This program should open the `/etc/zzz`, then it should print its file descriptor value and then launches a new shell within the program.
 
 ```bash
-
 $ ./cap_leak
 fd is 3
 $
-
 ```
 
 ![Image 4](/assets/LOGBOOK4/image4.png)
@@ -194,18 +211,14 @@ $
 - After that, and using this new shell, we insert something into the `/etc/zzz` file using the file descriptor value 3 and the `echo` command.
 
 ```bash
-
 $ echo "Hello malicious content ahead" >&3
-
 ```
 
 - Then, we check if these steps were successful by verifying the contents of the file:
 
 ```bash
-
 $ cat /etc/zzz
 Hello malicious content ahead
-
 ```
 
 ![Image 5](/assets/LOGBOOK4/image5.png)
