@@ -1,0 +1,112 @@
+# Question 3 - Task 9 (Capability Leaking)
+
+## Environment Preparation
+
+- First we must configure our environment so we can replicate the exploit. To do so, we need to create a file in a directory that's only writable by the root user, for example, the `/etc` directory which will be used in this replication.
+
+```bash
+
+# Create the file
+$ sudo touch /etc/zzz
+
+# Change file permissions, so only the owner (in this case the root user) can write and the others only reaf
+$ sudo chmod 0644 /etc/zzz
+
+# Verify the permissions of the file
+$ ls -l /etc/zzz
+-rw-r--r-- 1 root root 0 Oct 16 12:50 /etc/zzz
+
+```
+
+![Image 1](/assets/LOGBOOK4/image1.png)
+![Image 2](/assets/LOGBOOK4/image2.png)
+
+- We then must compile the given file `cap_leak.c`. With the file compiled, we need to change the owner to `root` and assign the Set-UID permission (4755).
+
+```bash
+
+# Compile the program
+$ gcc cap_leak.c -o cap_leak
+
+# Change the owner of the compiled program to root
+$ sudo chown root cap_leak
+
+# Assign the Set-UID permission (4755)
+$ sudo chmod 4755 cap_leak
+
+# Verify the permissions and owner of the file
+$ ls -l cap_leak
+-rwsr-xr-x 1 root seed 17008 Oct 16 12:35 cap_leak
+
+```
+
+![Image 3](/assets/LOGBOOK4/image3.png)
+
+> The `s` in the user permissions represents the active Set-UID bit, which means that when a normal users executes the file, it will run with as root.
+
+## Evidence of Execution
+
+- After preparing the environment, we run the program as a normal user (in our case as `seed`).
+
+- This program should open the `/etc/zzz`, then it should print its file descriptor value and then launches a new shell within the program.
+
+```bash
+
+$ ./cap_leak
+fd is 3
+$
+
+```
+
+![Image 4](/assets/LOGBOOK4/image4.png)
+
+- The program reports that the file descriptor (fd) associated with `/etc/zzz` is 3. We are now in a new shell which, although running with our normal user permissions, has inherited this already-opened fd.
+
+- After that, and using this new shell, we insert something into the `/etc/zzz` file using the file descriptor value 3 and the `echo` command.
+
+```bash
+
+$ echo "Hello malicious content ahead" >&3
+
+```
+
+- Then, we check if these steps were successful by verifying the contents of the file:
+
+```bash
+
+$ cat /etc/zzz
+Hello malicious content ahead
+
+```
+
+![Image 5](/assets/LOGBOOK4/image5.png)
+
+- The message was written successfully, proving that it was possible to bypass the file system's permissions by exploiting the capability leaking vulnerability.
+
+## Technical Explanation
+
+The capability leaking vulnerability occurs when a process with high privileges acquires access to a restricted resource and fails to release it before reducing its own privileges. It works like this:
+
+- The `cap_leak` program runs with the UID of root due to the Set-UID bit. Firstly, the program calls `open("/etc/zzz", O_RDWR | O_APPEND)` which runs as root and as such, the operating system authorizes the operation and returns a file descriptor (fd, in our case 3) that represents the "capability" to read and write to the `/etc/zzz` file. This file descriptor is the privileged resource that is exploited.
+
+- Right after, the program calls `setuid(getuid())`. This function changes the process's UIDs to that of the user who ran it, permanently revoking its root privileges.
+
+- The crucial point of the vulnerability is that the `setuid()` call does not affect already-open file descriptors. The fd 3 remains a valid and functional handle to the `/etc/zzz` file, maintaining the write permissions that were granted when the process was still root.
+
+- When the program executes `execve("/bin/sh", ...)`, the new shell process inherits all open file descriptors from its parent process. Which means, the normal user's shell, despite being unprivileged, now possesses an fd with write permission to a root-owned file. The file system permission checks were already passed at the time of the `open()` call. Writing to the fd does not trigger new checks, allowing the UID restrictions to be bypassed.
+
+## Mitigation Measures
+
+There are several ways to prevent these types of vulnerabilities in Set-UID programs:
+
+- Close all file descriptors opened with elevated privileges before downgrading privileges or executing an external program. For example, adding `close(fd);` before the `setuid()` call.
+
+- Always get resources with the least amount of privileges.
+
+- Clean all capabilities with `cap_set_proc()` and avoid using `setuid()` when possible.
+
+- Avoid invoking shells from within the program itself.
+
+## Conclusion
+
+- These tasks allowed us to discover the problems of privilege escalation by logical errors in a Set-UID program. All processes with elevated privileges must be dropped properly and safely.
