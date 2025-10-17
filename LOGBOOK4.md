@@ -107,6 +107,24 @@ $ sudo ln -sf /bin/zsh /bin/sh
 ```
 ![Link shell](/assets/LOGBOOK4/6_link_shell.png)
 
+- Create malicious code
+![Malicious Code](/assets/LOGBOOK4/6_mal_code.png)
+
+- Changing PATH variable to make system search in `/tmp` directory first when looking for commands
+```bash
+$ export PATH=/tmp:$PATH
+```
+![Path Var](/assets/LOGBOOK4/6_path_var.png)
+
+- When running the program we can see that it runs with root privileges and finds our malicious `/tmp/ls` first than `/bin/ls` due to the manipulated PATH variable
+![Attack](/assets/LOGBOOK4/6_attack.png)
+
+- Linking back `/bin/sh` to `/bin/bash` in order to return the system to a secure state
+```bash
+$ sudo ln -sf /bin/dash /bin/sh
+```
+![Link Back](/assets/LOGBOOK4/6_link_back.png)
+
 # Question 2 - Task 8 (Invoking External Programs Using `system()` versus `execve()`)
 
 - First we must configure our environment so we can replicate the exploit. To do so, we need to create a file that cannot be read by the default seed user.
