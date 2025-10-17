@@ -83,6 +83,30 @@ $ ./task5 | grep -E "PATH|LD_LIBRARY_PATH|CUSTOM_VAR"
 
 ## Task 6 - The PATH Environment Variable and Set-UID Programs
 
+- Confirm we are operating as a normal user without special privileges
+```bash
+$ whoami
+seed
+```
+
+- Complie program that uses the relative path for the ls command in `system()` call, rather than the absolute path
+```bash
+$ gcc task6.c -o task6
+```
+
+- Change program's owner to root and make it Set-UID
+```bash
+$ sudo chown root task6
+$ sudo chmod 4755 task6
+```
+![Task 6 setup](/assets/LOGBOOK4/6_setup.png)
+
+- Link temporarily `/bin/sh` to `/bin/zsh` in order to avoid security protections that exist in dash shell
+```bash
+$ sudo ln -sf /bin/zsh /bin/sh
+```
+![Link shell](/assets/LOGBOOK4/6_link_shell.png)
+
 # Question 2 - Task 8 (Invoking External Programs Using `system()` versus `execve()`)
 
 - First we must configure our environment so we can replicate the exploit. To do so, we need to create a file that cannot be read by the default seed user.
