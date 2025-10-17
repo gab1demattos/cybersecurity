@@ -1,3 +1,33 @@
+# Question 1 
+
+## Task 1 - Manipulating Environment Variables
+
+- The printenv and env commands were used to view all environmental variables currently set in the system.
+- To examine specific variables such as PATH and PWD, we used printenv VAR_NAME  and env | grep VAR_NAME commands.
+- Created variables using export command and removed them with unset.
+
+## Task 2 - Passing Environment Variables from Parent Process to Child Process
+
+- Using fork() and a function that prints all variables in a process we compared the environment of parent and child processes.
+- The program was compiled and executed twice: first with the child process printing the environment, then with the parent process printing it. 
+- When comparing the outputs using the diff command, no differences were found, confirming that both files contained identical environment variables and that child processes inherit all environmental variables from their parent processes.
+
+## Task 3 - Environment Variables and `execve()`
+
+- When calling execve() to run /usr/bin/env, all environmental variables were displayed.
+- When `execve()` was called using NULL as the third parameter, no environmental variables were displayed, which means the new program did not receive variables.
+- We modified the program to pass the environ global variable as the  third parameter and all environmental variables were displayed.
+- In conclusion, the environmental variables must be explicitly passed to the new program when using `execve()`.
+
+## Task 4 - Environment Variables and `system()`
+
+- Called `system(“/usr/bin/env”)` and all environmental variables were displayed 
+- Concluded that `system()` automatically propagates all environment variables to the executed command through the intermediate shell process. 
+
+## Task 5 - Environment Variable and Set-UID Programs
+
+## Task 6 - The PATH Environment Variable and Set-UID Programs
+
 # Question 2 - Task 8 (Invoking External Programs Using `system()` versus `execve()`)
 
 - First we must configure our environment so we can replicate the exploit. To do so, we need to create a file that cannot be read by the default seed user.
