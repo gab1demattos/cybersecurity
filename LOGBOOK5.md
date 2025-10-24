@@ -32,3 +32,59 @@ $  sudo ln -sf /bin/zsh /bin/sh
 
 ![Image 3](/assets/LOGBOOK5/image3.png)
 ![Image 4](/assets/LOGBOOK5/image4.png)
+
+## Task 3 - Launching Attack on 32-bit Program
+
+### Investigation
+
+The first step was to determine the offset between the start of the `buffer` and the saved return address on the stack. For that, we used GDB to debug the `stack-L1-dbg` program:
+
+- First we set a breakpoint at the vulnerable function, which, in our case was the `bof` function because it had the `strcpy` function call.
+
+```bash
+
+(gdb) b bof
+
+```
+
+![Image 6](/assets/LOGBOOK5/image6.png)
+
+- Then we did `(gdb) run` and `(gdb) next` to continue the workflow of the program until we reached the `strcpy` function call.
+
+- There, we obtained the buffer and the frame pointer addresses, that are only used to calculate the relative offset, because we are on a GDB session.
+
+- To calculate the offset, we subtract the frame pointer and the buffer addresses: `0xffffcb48 - 0xffffcab4 = 148 bytes`.
+
+![Image 7](/assets/LOGBOOK5/image7.png)
+
+### Exploiting
+
+To exploit the buffer overflow vulnerability, we need to prepare a payload, which is done via the provided python script. This script however, is incomplete and needs some value changes:
+
+- First we insert the correct 32-bit shellcode from the provided shellcode program.
+
+```python
+
+shellcode = (
+  "\x31\xc0\x50\x68\x2f\x2f\x73\x68\x68\x2f"
+  "\x62\x69\x6e\x89\xe3\x50\x53\x89\xe1\x31"
+  "\xd2\x31\xc0\xb0\x0b\xcd\x80"
+).encode('latin-1')
+
+```
+
+- Then, we change the `start` value to something so we can have an ample NOP Sled, and therefore have some margin of error. We choose 400.
+
+- The return address is calculated based on the `ebp` value we gathered plus some other value to jump into our NOP Sled, executing NOPs until it hits the shellcode.
+
+- The offset is calculated based on the offset calculated before plus 4 bytes which equals to 152 bytes.
+
+![Image 8](/assets/LOGBOOK5/image8.png)
+
+- We then run the python script, which loads the `badfile` with 517 bytes and we execute the vulnerable Set-UID program.
+
+![Image 9](/assets/LOGBOOK5/image9.png)
+
+- We can confirm the success of the exploit, because the program return a `root` shell by the `#` character.
+
+![Image 10](/assets/LOGBOOK5/image10.png)
