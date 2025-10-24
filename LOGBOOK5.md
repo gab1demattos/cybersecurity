@@ -16,7 +16,7 @@ $  sudo ln -sf /bin/zsh /bin/sh
 
 ![Image 1](/assets/LOGBOOK5/image1.png)
 
-## Task 1 -  Getting Familiar with Shellcode
+## Task 1 - Getting Familiar with Shellcode
 
 - We were given the program `call_shellcode.c`, with the binary code provided from the two assemby codes. When compiling, two binaries are created: `a32.out` and `a64.out`. They benhave in a similar way.
 
@@ -28,7 +28,7 @@ $  sudo ln -sf /bin/zsh /bin/sh
 
 ![Image 2](/assets/LOGBOOK5/image2.png)
 
-- We must change the variable `L1` of the `Makefile` in `Labsetup/code` folder to the value 10+8*5 and then compile it by running the command `make stack-L1`.
+- We must change the variable `L1` of the `Makefile` in `Labsetup/code` folder to the value 10+8\*5 and then compile it by running the command `make stack-L1`.
 
 ![Image 3](/assets/LOGBOOK5/image3.png)
 ![Image 4](/assets/LOGBOOK5/image4.png)
@@ -88,3 +88,18 @@ shellcode = (
 - We can confirm the success of the exploit, because the program return a `root` shell by the `#` character.
 
 ![Image 10](/assets/LOGBOOK5/image10.png)
+
+## Question 2
+
+After creating the `badfile` that makes the attack possible, we used GDB to inspect the stack region where the overflow occurred and to identify where the shellcode begins and where the overwritten return address is located.
+
+- Address of the `buffer` (obtained with `p &buffer`): `0xffffcab4`
+- Frame pointer / `ebp` (obtained with `p $ebp`): `0xffffcb48`
+- `start` value (size of the NOP sled before the shellcode): `400` bytes
+- Offset to the saved return address: `152` bytes
+
+Address where the shellcode will start (buffer + start): `0xffffcab4 + 400`
+
+Therefore, we expect the first byte of the shellcode to be at `0xffffcc44`.
+
+Address where the saved return address was overwritten (buffer + offset): `0xffffcab4 + 152`, which means the saved return address resides at `0xffffcb4c` on the stack.
