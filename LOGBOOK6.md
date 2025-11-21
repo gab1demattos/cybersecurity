@@ -37,3 +37,63 @@ $  echo hello | nc 10.9.0.5 9090
 ## Task 2 - Printing Out the Server Program’s Memory
 
 ## Task 3 - Modifying the Server Program’s Memory
+
+The goal of this task is to exploit a format string vulnerability to modify the value of a specific `target` variable in the server's memory. This demonstrates the ability to write to arbitrary memory locations using the `%n` format specifier.
+
+From the initial server printout and Task 2 analysis, we gathered this information:
+
+**Target Variable Address:** 0x080e5068
+
+**Input Buffer Offset:** 64 (The buffer starts at the 64th argument position on the stack).
+
+### Task 3A - Change the Value to a Different Value
+
+We constructed a payload containing:
+
+- The address of the `target` variable (`0x080e5068`) at the beginning of the input buffer.
+
+- The format specifier `%64$n`.
+
+**Logic:**
+
+- The address at the start occupies 4 bytes.
+
+- The `%64$n` specifier tells `printf` to write the number of characters printed so far into the address stored at the 64th stack position.
+
+- Since only the 4-byte address has been processed, `printf` writes the integer `4` into the target address.
+
+![Image 7](/assets/LOGBOOK6/image7.png)
+
+We then build the string and send it to the server.
+
+![Image 8](/assets/LOGBOOK6/image8.png)
+
+The server output confirms the value change from `0x11223344` to `0x00000004`:
+
+![Image 9](/assets/LOGBOOK6/image9.png)
+
+### Task 3B: Change the Value to 0x5000
+
+To write a specific value, we must control exactly how many characters printf outputs before triggering `%n`.
+
+**Desired Value:** `0x5000` (Hex) = `20480` (Decimal).
+
+**Existing Output:** `4` bytes (from the address placed at the start of the buffer).
+
+**Padding Needed:** 20480 - 4 = 20476 characters.
+
+**Payload Structure:**
+
+- Target Address (4 bytes).
+
+- Padding specifier `%20476x` (prints 20476 characters of "filler").
+
+- Write specifier `%64$n` (writes the total count 20480 to the target).
+
+![Image 10](/assets/LOGBOOK6/image10.png)
+
+We then build the string and send it, which forms this output:
+
+![Image 11](/assets/LOGBOOK6/image11.png)
+
+The target variable was successfully changed to `0x00005000`.
