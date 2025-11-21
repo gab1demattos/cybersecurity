@@ -97,3 +97,21 @@ We then build the string and send it, which forms this output:
 ![Image 11](/assets/LOGBOOK6/image11.png)
 
 The target variable was successfully changed to `0x00005000`.
+
+## Question 2
+
+### Does the vulnerability require the string to be on the stack?
+
+- No. The vulnerability occurs because the `printf` function trusts that for every `%` specifier in the format string, there is a corresponding argument on the **stack**.
+
+- If the format atring is on the **Heap**, but the attacker controls its content, they can still insert `%x` into the string. `printf` will read it and will fetch the corresponding value from the stack. Therefore Stack Reading and Crash attacks are possible even if the string is on the Heap.
+
+### Which attacks would fail if the string were on the heap?
+
+- Exploitation becomes much more limited if the format string is on the Heap.
+
+- Reading Heap Memory via Arbitrary Address and Modifying Memory would not work if the buffer were allocated on the heap instead of the stack.
+
+- In those attacks, we inserted the target address at the beginning of the buffer and used a specifier to go to a specific position on the stack. Because it was on the stack, we could just count the offset until the pointer reached the buffer itself.
+
+- If the buffer were on the heap, there wouldn't be a simple offset that makes `printf` jump from the stack to the heap to fetch that address as an argument, finding irrelevant data on the stack.
