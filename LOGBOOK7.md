@@ -107,7 +107,9 @@ window.onload = function () {
 
 ### Question 2 - If the Elgg application only provide the Editor mode for the "About you" field, can you still launch a successful attack?
 
-- No, if only Editor mode was provided we would not be able to launch attack because of input sanitization.
+- No, unless we could find a input sanitization bypass vulnerability.
+
+- That's because, in Text mode, potentially dangerous characters are encoded, which makes the script to be displayed as a plain text that cannot be executed.
 
 - We observed that by writing `<script>alert('XSS');</script>` in text mode and when inspecting the HTML we viewed that it turns into `<p>&lt;script&gt;alert('XSS');&lt;/script&gt;</p>`.
 
