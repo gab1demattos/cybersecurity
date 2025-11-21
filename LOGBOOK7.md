@@ -61,7 +61,7 @@ Listening on 0.0.0.0 5555
 
 - The objective of this Task was to add Samy as friend to any user that views his profile.
 
-- In order to do that we needed to know what URL is sent to the server when user adds Samy. Therefore, we logged in as Charlie and added Samy as a friend. After that, we inspected the HTTP request that as sent to the browser using 'Developer Tools' to know which URL we should use in our malicious script code.
+- In order to do that we needed to know what URL is sent to the server when user adds Samy. Therefore, we logged in as Charlie and added Samy as a friend. After that, we inspected the HTTP request that was sent to the browser using 'Developer Tools' to know which URL we should use in our malicious script code.
 
 ![Image 11](/assets/LOGBOOK7/7_task4_url.png)
 
