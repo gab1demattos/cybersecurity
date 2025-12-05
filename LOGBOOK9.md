@@ -176,4 +176,4 @@ Interchanging mind control, come let the revolution take its toll. If you could 
 
 ## Final conlusion
 
-The answer to the question, 'O que deve acontecer aos gatos gordos?' is derived from the decrypted lyrics: 'The revolution should take its toll.' This phrase means that the powerful elite (os "gatos gordos") must endure the sacrifice, cost, and destruction necessary for the radical societal change referenced in the text having a political meaning.
+The answer to the question, 'O que deve acontecer aos gatos gordos?' we need to search the text on the internet and see that it is derived from a song called "Uprising" from the "Muse". The lyrics of the song tell that the cats should have an heart attack.
