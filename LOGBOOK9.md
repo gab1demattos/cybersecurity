@@ -53,3 +53,85 @@ $ tr 'abcdefghijklmnopqrstuvwxyz' 'CFMYPVBRLQXWIEJDSGKHNAZOTU' < ciphertext.txt 
 - CTR does not use the AES decryption function for decryption. The decryption process is exactly the same as the encryption process: the IV and counter are encrypted using the block encryption function, generating the keystream, which is then XORed with the ciphertext to recover the plaintext.
 
 # Task 5 - Error Propagation (Corrupted Cipher Tex)
+
+---
+
+# Challenge
+
+The objective of this challenge was to decrypt a message using a **Vigenère Cipher** using an alphabet consisting of 36 characters (A-Z followed by 0-9) and a key length of 5 characters.
+
+## Methodology and Key Deduction
+
+Since the key length is known to be 5, the ciphertext can be divided into 5 distinct columns. Each column essentially acts as a monoalphabetic substitution (Caesar cipher).
+
+![Image 5](/assets/LOGBOOK9/9_challenge_cols.png)
+
+**Analysis of Column 1:** By analyzing the frequency of characters in the first column, we observed that 'Y' appears frequently. Assuming standard English letter distribution, where 'T' is a high-frequency letter, we tested the hypothesis that `Cipher(′Y′) -> Plain(′T′)`.
+
+Using the custom alphabet indices:
+
+- Y=24
+
+- T=19
+
+- `Key1​=(Cipher−Plain)(mod36)`
+
+- `Key1​=(24−19)(mod36)=5`
+
+Index 5 corresponds to the letter 'F'. This cryptanalytic step suggests the key begins with F.
+
+Therefore, with the provided hint: "Fundamentos de Segurança Informática" and given the Key starts with an **F** and the course initials are **FSI**, we can supose the Key starts with **FSI***. For the last two characters, we deduced that it could be the year of the current academic year, given that our alphabet also has number digits, meaning some numbers must have been in the key itself.
+
+## Manual Verification
+
+We verified the key **FSI25** by manually decripting some characters of the string with the formula `P = (C - K) (mod 36)`, which started go give us some english words that actually mean something.
+
+![Image 5](/assets/LOGBOOK9/9_manual_paper.png)
+
+## Using a script
+
+Given the size of the string to decrypt we used a python script that does the work for us:
+
+```python
+def decrypt_vigenere_custom(ciphertext, key):
+    alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"
+    plaintext = ""
+    key_len = len(key)
+    alpha_len = len(alphabet)
+    
+    for i, char in enumerate(ciphertext):
+        if char in alphabet:
+            c_idx = alphabet.index(char)
+            k_char = key[i % key_len]
+            k_idx = alphabet.index(k_char)
+            
+            p_idx = (c_idx - k_idx) % alpha_len
+            plaintext += alphabet[p_idx]
+        else:
+            plaintext += char
+            
+    return plaintext
+
+cipher_text = "N516MHZIFBN5OEDSVKGIY9WD7T4MD9YBP6MJDWDPY0WFOF2MAOXBWDGNX6GPH62D8K3Q4FFA4AOHZIF8T7MFTTCZVMIW66TTCLK9JBP2O1W09JZ3LF90WZ39FXZ2DIBW5DJ9QK9Z7IF8YSS6OMWXGRJ9J27P01KON4MLCJ"
+key = "FSI25"
+
+print(f"Decrypted: {decrypt_vigenere_custom(cipher_text, key)}")
+```
+
+![Image 5](/assets/LOGBOOK9/9_python_script.png)
+
+Which gave us the following text:
+
+```
+INTERCHANGINGMINDCONTROLCOMELETTHEREVOLUTIONTAKEITSTOLLIFYOUCOULDFLICKASWITCHANDOPENYOUR3RDEYEYOUDSEETHATWESHOULDNEVERBEAFRAIDTODIERISEUPANDTAKETHEPOWERBACKITSTIMETHE
+```
+
+which in a more readable version is:
+
+```
+Interchanging mind control, come let the revolution take its toll. If you could flick a switch and open your 3rd eye, you'd see that we should never be afraid to die. Rise up and take the power back, it's time the...
+```
+
+## Final conlusion
+
+The answer to the question, 'O que deve acontecer aos gatos gordos?' is derived from the decrypted lyrics: 'The revolution should take its toll.' This phrase means that the powerful elite (os "gatos gordos") must endure the sacrifice, cost, and destruction necessary for the radical societal change referenced in the text having a political meaning.
