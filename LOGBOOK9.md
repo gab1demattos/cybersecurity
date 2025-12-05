@@ -53,3 +53,23 @@ $ tr 'abcdefghijklmnopqrstuvwxyz' 'CFMYPVBRLQXWIEJDSGKHNAZOTU' < ciphertext.txt 
 - CTR does not use the AES decryption function for decryption. The decryption process is exactly the same as the encryption process: the IV and counter are encrypted using the block encryption function, generating the keystream, which is then XORed with the ciphertext to recover the plaintext.
 
 # Task 5 - Error Propagation (Corrupted Cipher Tex)
+
+![Image 5](/assets/LOGBOOK9/9_bless_install.png)
+
+![Image 6](/assets/LOGBOOK9/9_ecb_bless_before.png)
+
+![Image 7](/assets/LOGBOOK9/9_ecb_bless_after.png)
+
+![Image 8](/assets/LOGBOOK9/9_ecb_diff.png)
+
+![Image 9](/assets/LOGBOOK9/9_cbc_bless_before.png)
+
+![Image 10](/assets/LOGBOOK9/9_cbc_bless_after.png)
+
+![Image 11](/assets/LOGBOOK9/9_cbc_diff.png)
+
+![Image 13](/assets/LOGBOOK9/9_ctr_bless_before.png)
+
+![Image 14](/assets/LOGBOOK9/9_ctr_bless_after.png)
+
+![Image 15](/assets/LOGBOOK9/9_ctr_diff.png)
