@@ -54,7 +54,49 @@ $ tr 'abcdefghijklmnopqrstuvwxyz' 'CFMYPVBRLQXWIEJDSGKHNAZOTU' < ciphertext.txt 
 
 # Task 5 - Error Propagation (Corrupted Cipher Tex)
 
----
+- Bless editor was installed.
+
+![Image 5](/assets/LOGBOOK9/9_bless_install.png)
+
+- For all files named `cipher_[mode].bin`, a specific byte was targeted for alteration. We searched for the byte at `Offset 0xf9`. This position corresponds to the 250th byte (since indexing is 0 to 249), which was chosen based on the group number (Group 5: 50×5=250). This byte was then intentionally corrupted.
+
+- The corrupted ciphertexts were decrypted for each mode, and the resulting corrupted plaintext files were compared against the original plaintext to analyze the propagation of the error.
+
+- The byte at 0xf9 in `cipher_ecb.bin` was changed from `0E` to `0D` and saved.
+
+![Image 6](/assets/LOGBOOK9/9_ecb_bless_before.png)
+
+![Image 7](/assets/LOGBOOK9/9_ecb_bless_after.png)
+
+- in AES-128-ECB mode, corrupting a single byte within an encrypted block affects the corresponding entire plaintext block.
+
+- The corruption of a single byte resulted in the loss of 16 bytes of information in the plaintext, corresponding to the size of the affected AES block.
+
+![Image 8](/assets/LOGBOOK9/9_ecb_diff.png)
+
+- The byte at 0xf9 in `cipher_cbc.bin` was changed from `CE` to `CA` and saved.
+
+![Image 9](/assets/LOGBOOK9/9_cbc_bless_before.png)
+
+![Image 10](/assets/LOGBOOK9/9_cbc_bless_after.png)
+
+- in AES-128-CBC mode, corrupting a byte at the encrypted block afects two plaintext blocks. The first one is completly corrupted because the entire block is used as input for the decryption. In the subsequent block only one byte is currupted because the error is propagated through XOR.
+
+- The corruption of a single byte resulted in the loss of 17 bytes of information in the plaintext (16 bytes for the completely corrupted block plus 1 byte for the error).
+
+![Image 11](/assets/LOGBOOK9/9_cbc_diff.png)
+
+- The byte at 0xf9 in `cipher_ctr.bin` was changed from `E3` to `E5` and saved.
+
+![Image 13](/assets/LOGBOOK9/9_ctr_bless_before.png)
+
+![Image 14](/assets/LOGBOOK9/9_ctr_bless_after.png)
+
+- in AES-128-CTR mode, corrupting a single byte in the ciphertext only affects the single corresponding byte in the plaintext. This is because the decryption process involves a simple byte-to-byte XOR operation between the ciphertext and the unique keystream generated for that position, and the error does not propagate to the keystream or any other blocks.
+
+- The corruption of a single byte resulted in the loss of only 1 byte of information in the plaintext.
+
+![Image 15](/assets/LOGBOOK9/9_ctr_diff.png)
 
 # Challenge
 
