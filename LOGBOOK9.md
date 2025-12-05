@@ -1,11 +1,19 @@
 # Task 1 - Frequency Analysis
 
 - Executed the Python script to obtain frequency analysis.
+
 ```bash
 $ ./freq.py
 ```
+- We first analyzed the most common characters and character sequences in the `ciphertext.txt`. Then we discovered that 'ytn' corresponded to 'THE'.
 
-- Substitution command:
+- With 'T', 'H', and 'E' correctly mapped, we re-examined the partially decrypted text for new patterns. We found out that the sequence 'THvT' strongly suggested the word 'THAT' and 'vT' suggested 'AT', therefore 'v' was concluded to correspond to 'A'. Separately, the two-character sequence 'xu' was identified. Since 'ON' is one of the most frequent two-letter words in English and provided grammatical sense within the context, we confirmed the mapping: 'x' to 'O' and 'u' to 'N'.
+
+- We continued the process of guessing remaining unknown character mappings and verifying the results against the emerging plaintext structure. Each successful mapping provided more context, which, in turn, facilitated the discovery of subsequent letters until the complete decrypted text was achieved.
+
+![Image 1](/assets/LOGBOOK9/9_letters_guess.png)
+
+- Final substitution command:
 ```bash
 $ tr 'abcdefghijklmnopqrstuvwxyz' 'CFMYPVBRLQXWIEJDSGKHNAZOTU' < ciphertext.txt > out.txt
 ```
@@ -14,34 +22,17 @@ $ tr 'abcdefghijklmnopqrstuvwxyz' 'CFMYPVBRLQXWIEJDSGKHNAZOTU' < ciphertext.txt 
 
 - Created a file 'plaintext.txt' with 1000 bytes.
 
-```bash
-$ yes "Secret Data Block. " | head -c 1000 > plaintext.txt
-```
+![Image 2](/assets/LOGBOOK9/9_create_file.png)
 
 - We encrypted the previously created file on each mode using flag `-e`.
 
-```bash
-$ openssl enc -aes-128-ecb -e -in plaintext.txt -out cipher_ecb.bin -K 00112233445566778889aabbccddeeff
-
-$ openssl enc -aes-128-cbc -e -in plaintext.txt -out cipher_cbc.bin -K 00112233445566778889aabbccddeeff -iv 0102030405060708
-
-$ openssl enc -aes-128-ctr -e -in plaintext.txt -out cipher_ctr.bin -K 00112233445566778889aabbccddeeff -iv 0102030405060708
-```
+![Image 3](/assets/LOGBOOK9/9_encrypt.png)
 
 - Decrypted the encrypted data on each mode using flag `-d` to check if decrypted text matches the original one.
 
-```bash
-$ openssl enc -aes-128-ecb -d -in cipher_ecb.bin -out out_ecb.txt -K 00112233445566778889aabbooddeeff
-$ diff plaintext.txt out_ecb.txt
+![Image 4](/assets/LOGBOOK9/9_decrypt.png)
 
-$ openssl enc -aes-128-cbc -d -in cipher_cbc.bin -out out_cbc.txt -K 00112233445566778889aabbccddeeff -iv 0102030405060708
-$ diff plaintext.txt out_cbc.txt
-
-$ openssl enc -aes-128-ctr -d -in cipher_ctr.bin -out out_ctr.txt -K 00112233445566778889aabbccddeeff -iv 0102030405060708
-$ diff plaintext.txt out_ctr.txt
-```
-
-- Since after executing `diff plaintext.txt out_[mode].txt` for each decrypted data, we can conclude that encryption worked.
+- Since after executing `diff plaintext.txt out_[mode].txt` for each decrypted data nothing was displayed, we can conclude that encryption worked because original and decrypted files have the same content. 
 
 ### Ao cifrar, que flags teve que especificar? Qual a diferença entre estes diversos modos?
 
