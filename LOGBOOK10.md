@@ -82,3 +82,35 @@ For the URL to work it needs to be written like this:
 ```
 "%80%00%00%00%00%00%00%00%00%00%00%00%00%00%00%00%00%01%68"
 ```
+
+# Task 3
+
+We modifyed the provided C program `length_ext.c` to compute the MAC for the new message.
+
+We replaced the placeholder values in the htole32 function calls within length_ext.c to match the 64-character hexadecimal MAC calculated in Task 1: `bcb52bb942cd8c3cd1db7b48842e5b9830ea0b8a63315ba5bbdcfcf2b9da2a9b`.
+
+We changed the message to be appended to the desired command: `&download=secret.txt` and ensured the length was correctly updated to 20 bytes to reflect the length of the new command.
+
+![Image 6](/assets/LOGBOOK10/10_6.png)
+
+The modified program was then compiled  and executed
+
+```bash
+$ gcc length_ext.c -o length_ext -lcrypto
+```
+
+![Image 7](/assets/LOGBOOK10/10_7.png)
+
+The execution of `./length_ext` outputted the New Forged MAC.
+
+The final URL consists in combining the URL constructed in Task 1 with the padding calculated in Task 2 and the New Forged MAC.
+
+The complete forged URL submitted to the server was:
+
+```
+http://www.seedlab-hashlen.com/?myname=PedroMonteiro&uid=1001&lstcmd=1%80%00%00%00%00%00%00%00%00%00%00%00%00%00%00%00%00%01%68&download=secret.txt&mac=0a837d71ba66a6bf7c3f326c0c95a5c98636600a868b930aaa17b62a230426dd
+```
+
+When sending the request to the server, the content of the `secret.txt` file was sucessfully displayed which confirmed the attack's success.
+
+![Image 8](/assets/LOGBOOK10/10_8.png)
