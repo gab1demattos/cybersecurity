@@ -58,3 +58,27 @@ echo -n "123456:myname=PedroMonteiro&uid=1001&lstcmd=1&download=secret.txt" | sh
 When we put it in the browser, we get the content of the `secret.txt` file:
 
 ![Image 5](/assets/LOGBOOK10/10_5.png)
+
+# Task 2
+
+We need to construct the padding of the following message, with the variables `uid=1001`, `myname=PedroMonteiro` and `key=123456`:
+
+```
+123456:myname=PedroMonteiro&uid=1001&lstcmd=1
+```
+
+Because the block size of SHA-256 is 64 bytes, the message will be paded to the multiple of 64 bytes which means for a length of 45 bytes, we do `64 - 45 = 19 bytes`, including `8 bytes` of the length field. The length of the message in term of bits is `45 * 8 = 360`, which is `0x168`
+
+So the fully constructed padding will be:
+
+```
+"\x80"
+"\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00"
+"\x00\x00\x00\x00\x00\x00\x01\x68"
+```
+
+For the URL to work it needs to be written like this:
+
+```
+"%80%00%00%00%00%00%00%00%00%00%00%00%00%00%00%00%00%01%68"
+```
