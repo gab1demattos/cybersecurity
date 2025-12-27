@@ -73,3 +73,30 @@ To monitor an entire network block, the filter was set to `net 128.230.0.0/16`. 
 
 ![Image 6](/assets/LOGBOOK13/13_6.png)
 
+## Task 1.2: Spoofing ICMP Packets
+
+A script named `spoof.py` was created based on the sample code provided in the lab guide. Initially, the script was configured to send an ICMP Echo Request to Host B `10.9.0.6` without explicitly defining a source IP address.
+
+![Image 19](/assets/LOGBOOK13/13_19.png)
+
+Before execution, Wireshark was launched with root privileges `sudo wireshark` on the Host VM, capturing traffic on the interface `br-b211b8c4f7ee`.
+
+![Image 18](/assets/LOGBOOK13/13_18.png)
+
+After making the script executable using `chmod`, the script was run with root privileges.
+
+![Image 20](/assets/LOGBOOK13/13_20.png)
+
+Wireshark captured the ICMP packets. Because the src parameter in the `IP()` function was not specified, Scapy defaulted the source IP to the IP of the machine running the script `10.9.0.1`.
+
+![Image 21](/assets/LOGBOOK13/13_21.png)
+
+The `spoof.py` script was then modified to achieve actual spoofing. The `a.src` field was manually set to an arbitrary IP address, `1.2.3.4`.
+
+![Image 22](/assets/LOGBOOK13/13_22.png)
+
+Upon executing the modified script, Wireshark captured two  packets that proved the success of the spoofing attack. 
+
+![Image 23](/assets/LOGBOOK13/13_23.png)
+
+The first was the Spoofed Request, an ICMP Echo Request that appeared to originate from `1.2.3.4` instead of the attacker’s real IP, while correctly targeting Host B `10.9.0.6`. Because Host B perceived the request as a legitimate message from `1.2.3.4`, it generated an ICMP Echo Reply. However, instead of responding to the attacker, Host B directed the reply back to the spoofed address `1.2.3.4`. This confirmed that the target accepted the forged packet as authentic and redirected the reply to the intended, but spoofed, destination.
