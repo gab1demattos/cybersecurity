@@ -100,3 +100,39 @@ Upon executing the modified script, Wireshark captured two  packets that proved 
 ![Image 23](/assets/LOGBOOK13/13_23.png)
 
 The first was the Spoofed Request, an ICMP Echo Request that appeared to originate from `1.2.3.4` instead of the attacker’s real IP, while correctly targeting Host B `10.9.0.6`. Because Host B perceived the request as a legitimate message from `1.2.3.4`, it generated an ICMP Echo Reply. However, instead of responding to the attacker, Host B directed the reply back to the spoofed address `1.2.3.4`. This confirmed that the target accepted the forged packet as authentic and redirected the reply to the intended, but spoofed, destination.
+
+## Task 1.3: Traceroute
+
+## Task 1.4: Sniffing and-then Spoofing
+
+A script named `sniffer_spoof.py` was developed to intercept ICMP Echo Requests and immediately generate forged Echo Replies.
+
+For the attack to be successful, the script first verifies that the captured packet is an ICMP Echo Request (Type 8). Once a request is identified, the script manually constructs a response packet that must match the original request’s parameters exactly to be accepted by the victim's operating system.
+
+![Image 24](/assets/LOGBOOK13/13_24.png)
+
+The script was executed in the Attacker Container, while the `ping` command was used from Host A to test three distinct network scenarios.
+
+Pinging a non-existent host on the Internet `1.2.3.4` resulted in a successful spoof. Because the destination was outside the local network, the victim machine bypassed local address resolution and sent the packet directly to the gateway. This allowed the attacker's script to sniff the request and inject a fake reply, leading the victim to believe the host was reachable.
+
+![Image 25](/assets/LOGBOOK13/13_25.png)
+
+![Image 26](/assets/LOGBOOK13/13_26.png)
+
+![Image 27](/assets/LOGBOOK13/13_27.png)
+
+Attempting to ping a non-existent host on the local network `10.9.0.99` caused the attack to fail. This failure occurs because the operating system must first resolve the MAC address of a local IP via an ARP request before it can transmit an ICMP packet. Since no device on the network owned that IP, the ARP request went unanswered, and the ICMP Echo Request was never actually sent. Consequently, the sniffer had no traffic to capture or spoof.
+
+![Image 28](/assets/LOGBOOK13/13_28.png)
+
+![Image 29](/assets/LOGBOOK13/13_29.png)
+
+![Image 30](/assets/LOGBOOK13/13_30.png)
+
+When pinging an existing host `8.8.8.8`, the victim received duplicate responses, marked as "DUP!" in the terminal. This occurred because both the legitimate destination and the attacker's script responded to the same request.
+
+![Image 31](/assets/LOGBOOK13/13_31.png)
+
+![Image 32](/assets/LOGBOOK13/13_32.png)
+
+![Image 33](/assets/LOGBOOK13/13_33.png)
