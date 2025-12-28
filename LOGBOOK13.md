@@ -103,6 +103,46 @@ The first was the Spoofed Request, an ICMP Echo Request that appeared to origina
 
 ## Task 1.3: Traceroute
 
+The objective of this task is to use Scapy to estimate the distance, in terms of the number of routers, between the VM and a selected destination. This functionality is implemented by sending packets with a TTL field starting at 1. The first router drops the packet and sends an ICMP "Time Exceeded" error, revealing its IP. The TTL is then incremented to find subsequent routers until the destination is reached.
+
+We created a python script to automate this process:
+
+```python
+
+#!/usr/bin/env python3
+from scapy.all import *
+
+target = "8.8.8.8"
+ttl = 1
+max_hops = 30
+
+print(f"Traceroute to {target}...")
+
+while ttl <= max_hops:
+    a = IP(dst=target, ttl=ttl)
+    b = ICMP()
+    pkt = a/b
+
+    reply = sr1(pkt, verbose=0, timeout=2)
+
+    if reply is None:
+        print(f"{ttl}: *")
+    elif reply.type == 0:
+        print(f"{ttl}: {reply.src} (Destination Reached)")
+        break
+    else:
+        print(f"{ttl}: {reply.src}")
+
+    ttl += 1
+
+```
+
+We then executed the script:
+
+![Image 34](/assets/LOGBOOK13/13_34.png)
+
+The expected output should have multiple hops, due to the server's origin being somewhere on the Internet. However, as you can see from the image, that wasn't what happened to us. Only 1 hop was outputted through the script.
+
 ## Task 1.4: Sniffing and-then Spoofing
 
 A script named `sniffer_spoof.py` was developed to intercept ICMP Echo Requests and immediately generate forged Echo Replies.
