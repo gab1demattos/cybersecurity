@@ -1,6 +1,6 @@
 # FSI Labs — Group 05
 
-Practical lab exercises for the **Fundamentos de Segurança Informática (FSI)** course, 3rd year, 1st semester, at FEUP (Faculdade de Engenharia da Universidade do Porto), academic year 2025/2026.
+Practical lab exercises for the **Computer Security Fundamentals** course, 3rd year, 1st semester, at FEUP (Faculdade de Engenharia da Universidade do Porto), academic year 2025/2026.
 
 Each logbook documents the tasks, findings, and answers for the corresponding lab.
 
