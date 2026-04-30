@@ -18,3 +18,10 @@ Each logbook documents the tasks, findings, and answers for the corresponding la
 | [LOGBOOK11](LOGBOOK11.md) | PKI & TLS — Certificate Authorities and Man-in-the-Middle Attacks |
 | [LOGBOOK13](LOGBOOK13.md) | Packet Sniffing and Spoofing |
 
+## Authors
+
+- Carolina Alves Ferreira up202303547@edu.fe.up.pt
+- Gabriela de Mattos Barboza da Silva up202304064@edu.fe.up.pt
+- Pedro André Freitas Monteiro up202307242@edu.fe.up.pt
+
+### **Final Grade:** 19.2
